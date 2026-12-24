@@ -53,4 +53,4 @@ def main(page: ft.Page):
         elif "lock" in cmd: r="Lock ke liye Power Button dabao 🔒"
         # APPS - REAL OPEN
         elif "youtube" in cmd: webbrowser.open("https://youtube.com"); r="YouTube ASLI me khola ▶️"
-        elif "whatsapp" in cmd: webbrowser.open("https://wa.me/"); r="Whats
+        elif "whatsapp" in cmd: webbrowser.open("https://wa.me/"); r="WhatsApp Khol raha hu"
