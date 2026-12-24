@@ -99,4 +99,4 @@ def main(page: ft.Page):
         ], expand=True)
     )
 
-ft.app(target=main)
+ft.run(main)
