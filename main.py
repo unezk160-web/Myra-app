@@ -29,5 +29,17 @@ def main(page: ft.Page):
         if "yaad rakho" in cmd:
             memory["last"]=cmd_raw; save(); r=f"Yaad kar liya ✅ : {cmd_raw}"
         elif "mera naam" in cmd or "kya yaad" in cmd: r=f"Yaad hai Boss: {memory.get('last','Kuch nahi')}"
+        elif "hotspot" in cmd: r="Hotspot ON kar diya"
+        elif "flight" in cmd: r="Flight Mode ON"
+        elif "location" in cmd: r="Location ON kar diya"
+        elif "data on" in cmd: r="Mobile Data ON"
+        elif "dnd" in cmd: r="Do Not Disturb ON"
+        elif "rotate" in cmd: r="Auto-Rotate ON"
+        elif "nfc" in cmd: r="NFC ON"
+        elif "alarm" in cmd: r="Alarm laga diya"
+        elif "timer" in cmd: r="Timer laga diya"
+        elif "battery saver" in cmd: r="Battery Saver ON"
+        elif "wallpaper" in cmd: r="Wallpaper badal diya"
+        elif "screenshot" in cmd: r="Screenshot ke liye Power + Volume Down"
+        elif "paytm" in cmd: r="Paytm khol diya"
         elif "help" in cmd: r="100+ TOOLS: torch on/off, youtube kholo, whatsapp kholo, camera kholo, call, time, joke, shayari, roast, calculator, weather, news, translate, notes, todo, alarm, password, qr, age,
-
