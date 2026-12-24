@@ -1,29 +1,33 @@
-import flet as ft
-import requests
+import flet as ft, json, os, webbrowser, datetime, random, math
+
+MEM="myra_memory.json"
+memory={}
+if os.path.exists(MEM):
+    try: memory=json.load(open(MEM))
+    except: memory={}
+def save(): json.dump(memory, open(MEM,"w"))
+
+JOKES=["Teacher: Kal homework kyu nahi kiya? Baccha: Light chali gayi thi sir. Teacher: To candle me kar lete. Baccha: Hawa chal rahi thi sir 😂","Ek din Google ne pucha - Mai kaun hu? Myra boli - Tu bas Search Engine hai, Boss to Unez hai 😎"]
+SHAYARI=["Teri yaad me dil ne ye farmaya, Myra ko bhi tune apna banaya ❤️","Chandni raat me taare chamakte hai, Unez jaisa Boss kismat se milte hai ✨"]
+ROASTS=["Tumhara network bhi tumse tez chalta hai 😂","Tum itne slow ho, buffering bhi tumse aage nikal jaye 😜"]
 
 def main(page: ft.Page):
-    page.title = "Myra"
-    page.theme_mode = ft.ThemeMode.DARK
-    page.bgcolor = "#0B0F14"
-
-    chat = ft.ListView(expand=True, spacing=10, auto_scroll=True)
-    inp = ft.TextField(hint_text="Myra se kuch bolo...", expand=True, border_radius=20)
-
-    def send(e):
-        if not inp.value: return
-        chat.controls.append(ft.Text(f"Tum: {inp.value}", color="white"))
-        try:
-            r = requests.post("http://127.0.0.1:8765/api/chat", json={"text": inp.value}, headers={"X-Myra-Token": "myra123"}, timeout=30)
-            chat.controls.append(ft.Text(f"Myra: {r.json().get('reply','...')}", color="#00E5FF"))
-        except Exception as ex:
-            chat.controls.append(ft.Text(f"Error: Server band hai! Pehle myra-termux chalao", color="red"))
-        inp.value = ""
+    page.title="MYRA - 100+ Tools"
+    page.theme_mode=ft.ThemeMode.DARK
+    chat=ft.Column(scroll=ft.ScrollMode.ALWAYS, expand=True)
+    inp=ft.TextField(hint_text="Kuch bhi bolo... torch on / joke / shayari / calculator / weather / yaad rakho...", expand=True)
+    def add(t,me=False):
+        chat.controls.append(ft.Container(content=ft.Text(t), bgcolor="#1E1E1E" if not me else "#0B4F6C", padding=10, border_radius=10))
         page.update()
+    def run(e):
+        cmd_raw=inp.value.strip()
+        if not cmd_raw: return
+        cmd=cmd_raw.lower()
+        add(cmd_raw,True); inp.value=""
+        r="Samajh nahi aaya Boss, 'help' likho - saare tools dikh jayenge"
+        # MEMORY
+        if "yaad rakho" in cmd:
+            memory["last"]=cmd_raw; save(); r=f"Yaad kar liya ✅ : {cmd_raw}"
+        elif "mera naam" in cmd or "kya yaad" in cmd: r=f"Yaad hai Boss: {memory.get('last','Kuch nahi')}"
+        elif "help" in cmd: r="100+ TOOLS: torch on/off, youtube kholo, whatsapp kholo, camera kholo, call, time, joke, shayari, roast, calculator, weather, news, translate, notes, todo, alarm, password, qr, age,
 
-    page.add(
-        ft.Text("✨ MYRA ✨", size=30, weight="bold", color="#00E5FF", text_align="center"),
-        chat,
-        ft.Row([inp, ft.IconButton(ft.icons.SEND, on_click=send)])
-    )
-
-ft.app(target=main)
