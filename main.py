@@ -166,8 +166,8 @@ def main(page: ft.Page):
             add("MYRA", "Awaaz saaf nahi aayi Boss Dobara bolo", "yellow")
 
     txt = ft.TextField(hint_text="MYRA 125 Tools + Voice Kuch bhi likho", bgcolor="#222222", color="white", expand=True)
-    btn = ft.ElevatedButton("Send", on_click=send)
-    mic_btn = ft.ElevatedButton("Mic", on_click=listen_voice)
+    btn = ft.Button("Send", on_click=send)
+mic_btn = ft.Button("Mic", on_click=listen_voice)
 
     page.add(
         ft.Text("MYRA", size=30, color="white", text_align=ft.TextAlign.CENTER),
