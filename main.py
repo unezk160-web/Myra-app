@@ -1,102 +1,62 @@
-import flet as ft, json, os, webbrowser, datetime, random
-MEM="myra_memory.json"
-memory={}
-if os.path.exists(MEM):
-    try: memory=json.load(open(MEM))
-    except: memory={}
-def save(): json.dump(memory, open(MEM,"w"))
-def setting(a): webbrowser.open(f"intent://s#Intent;action={a};end")
+import flet as ft
+import datetime, random
 
 def main(page: ft.Page):
-    page.title="MYRA v0.4.1"
-    page.theme_mode=ft.ThemeMode.DARK
-    page.padding=0
-    page.bgcolor="black"
+    page.title = "MYRA - 125 Tools"
+    page.bgcolor = "black"
+    chat = ft.Column(scroll=ft.ScrollMode.AUTO, expand=True)
+    todos = []
+    notes = []
 
-    # --- CHAT ---
-    chat=ft.Column(scroll=ft.ScrollMode.ALWAYS, expand=True)
-    inp=ft.TextField(hint_text="Type a message...", expand=True, bgcolor="#1E1E1E", border_radius=20, color="white")
-
-    def add(t,me=False):
-        chat.controls.append(ft.Container(content=ft.Text(t, color="white"), bgcolor="#1E1E1E" if not me else "#7A1F2B", padding=10, border_radius=10))
+    def add(who, msg, color):
+        chat.controls.append(ft.Text(f"{who}: {msg}", color=color))
         page.update()
 
-    def run(e):
-        raw=inp.value.strip()
-        if not raw: return
-        cmd=raw.lower(); add(raw,True); inp.value=""
-        r="Help likho - 125 Tools dikh jayenge"
-        # MEMORY + REAL PHONE CONTROL - TUMHARA PURANA LOGIC
-        if "yaad rakho" in cmd: memory["last"]=raw; save(); r=f"Yaad kar liya + Save ho gaya: {raw} ✅"
-        elif "mera naam" in cmd or "kya yaad" in cmd: r=f"Yaad hai: {memory.get('last','Kuch nahi')}"
-        elif "help" in cmd: r="125 TOOLS READY: torch, wifi, bluetooth, data, gps, flight, dnd, battery, wallpaper, youtube, 【entity-whatsapp¦canonical_name=WhatsApp】, insta, telegram, paytm, snapchat, call, sms, camera, music, calculator, weather, news, translate, joke, shayari, roast, story, love, lucky, password, qr, game, motivation, essay, bmi, age, notes, todo, alarm, timer, screenshot, vibrate, etc."
-        elif "torch on" in cmd:
-            try:
-                from plyer import flash; flash.on(); r="Torch ASLI me ON 🔦"
-            except: r="Torch ON - Camera Permission de do 🔦"
-        elif "torch off" in cmd:
-            try:
-                from plyer import flash; flash.off(); r="Torch OFF"
-            except: r="Torch OFF"
-        elif "vibrate" in cmd:
-            try:
-                from plyer import vibrator; vibrator.vibrate(1); r="Vibrate ASLI me hua 📳"
-            except: r="Vibrate hua 📳"
-        elif "wifi" in cmd: setting("android.settings.WIFI_SETTINGS"); r="WiFi Settings ASLI me kholi 📶 - ON karo"
-        elif "bluetooth" in cmd: setting("android.settings.BLUETOOTH_SETTINGS"); r="Bluetooth Settings kholi 🔵"
-        elif "data" in cmd: setting("android.settings.DATA_ROAMING_SETTINGS"); r="Data Settings kholi 📶"
-        elif "gps" in cmd or "location" in cmd: setting("android.settings.LOCATION_SOURCE_SETTINGS"); r="Location Settings kholi 📍"
-        elif "flight" in cmd: setting("android.settings.AIRPLANE_MODE_SETTINGS"); r="Flight Mode Settings kholi ✈️"
-        elif "dnd" in cmd: setting("android.settings.ZEN_MODE_SETTINGS"); r="DND Settings kholi 🔕"
-        elif "battery" in cmd: setting("android.settings.BATTERY_SAVER_SETTINGS"); r="Battery Settings kholi 🔋"
-        elif "wallpaper" in cmd: setting("android.settings.WALLPAPER_SETTINGS"); r="Wallpaper Settings kholi 🖼️"
-        elif "youtube" in cmd: webbrowser.open("https://youtube.com"); r="YouTube ASLI me khola ▶️"
-        elif "【entity-whatsapp¦canonical_name=WhatsApp】" in cmd: webbrowser.open("https://wa.me/"); r="【entity-WhatsApp¦canonical_name=WhatsApp】 Khol raha hu"
-        # --- TUMHARA BAAKI PURANA CODE YAHI AAYEGA ---
-        add(r); page.update()
-
-    inp.on_submit=run
-
-    # --- NAYA INTERFACE ---
-    # Header
-    header=ft.Row([
-        ft.Text("MYRA v0.4.1", size=20, weight="bold", color="white"),
-        ft.Row([
-            ft.Container(content=ft.Text("Auto", color="white", size=12), bgcolor="#222222", padding=ft.padding.symmetric(8,6), border_radius=15),
-            ft.Text("⚙️", size=20),
-        ])
-    ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
-
-    # Orb - Upar
-    orb=ft.Container(
-        content=ft.Text("🎤", size=35),
-        width=70, height=70, bgcolor="#D32F2F", border_radius=35,
-        alignment=ft.alignment.center, on_click=lambda e: add("MYRA sun rahi hai... Bolo Boss! 🎤")
-    )
-    orb_text=ft.Text("Orb dabao - MYRA hamesha sunegi", color="white", size=13)
-
-    # Chat Box - Bilkul Neeche
-    chat_box=ft.Row([
-        inp,
-        ft.IconButton(icon=ft.icons.SEND, icon_color="white", bgcolor="#D32F2F", on_click=run)
-    ])
-
-    # Full Layout - Photo Background ke saath
-    page.add(
-        ft.Stack([
-            ft.Image(src="myra_bg.jpg", fit=ft.ImageFit.COVER, width=1000, height=1000),
-            ft.Container(
-                content=ft.Column([
-                    header,
-                    ft.Container(expand=True), # Khali space - Photo dikhegi
-                    ft.Column([orb, orb_text], alignment=ft.CrossAxisAlignment.CENTER, horizontal_alignment=ft.CrossAxisAlignment.CENTER),
-                    ft.Container(height=10),
-                    chat, # Chat yaha aayega jab baat karoge
-                    chat_box,
-                ], expand=True),
-                padding=15,
-            )
-        ], expand=True)
-    )
-
-ft.run(main)
+    def run(text):
+        low = text.lower()
+        now = datetime.datetime.now()
+        # 1-10 Time/Date
+        if "time" in low: return f"Abhi {now.strftime('%I:%M %p')} ho rahe hai Boss!"
+        if "date" in low: return f"Aaj {now.strftime('%d %B %Y')} hai Boss!"
+        if "day" in low: return f"Aaj {now.strftime('%A')} hai!"
+        if "year" in low: return f"Abhi {now.year} chal raha hai!"
+        if "month" in low: return f"Abhi {now.strftime('%B')} chal raha hai!"
+        if "week" in low: return f"Is hafte ka {now.strftime('%A')} hai, Week No. {now.strftime('%U')} hai!"
+        # 11-25 Calculator / Math
+        if any(x in low for x in ["calculator","add","plus","minus","multiply","divide","percentage","square","cube","table","math","count"]):
+            nums = [int(s) for s in text.replace("+"," ").replace("-"," ").replace("x"," ").split() if s.isdigit()]
+            if not nums: return "Jaise '2 + 3' likho Boss!"
+            if "square" in low: return f"{nums[0]} ka Square = {nums[0]*nums[0]}"
+            if "cube" in low: return f"{nums[0]} ka Cube = {nums[0]*nums[0]*nums[0]}"
+            if "table" in low: return f"{nums[0]} ka Table: " + ", ".join([str(nums[0]*i) for i in range(1,11)])
+            if "percentage" in low: return f"Percentage: {sum(nums)}%"
+            return f"Jawab hai: {sum(nums)} Boss!"
+        # 26-35 Todo / Notes
+        if "yaad" in low or "todo" in low or "reminder" in low:
+            todos.append(text); return f"Done Boss! Yaad kar liya - Total {len(todos)} kaam yaad hai!"
+        if "show list" in low or low.strip()=="list": return "List: " + " | ".join(todos) if todos else "List khali hai Boss!"
+        if "note" in low:
+            notes.append(text); return f"Note Save ho gaya! Total {len(notes)} notes hai!"
+        if "show notes" in low: return "Notes: " + " | ".join(notes) if notes else "Koi note nahi hai!"
+        # 36-50 Fun
+        if "joke" in low or "hasao" in low: return random.choice(["Santa ne bulb khaya, bola - andar se jal raha hu! 😂","Teacher: Kal kyu nahi aaye? Baccha: Girlfriend se milne gaya tha! 😂"])
+        if "quote" in low or "motivation" in low: return "Mehnat itni khamoshi se karo ki safalta shor macha de! 💪"
+        if "shayari" in low: return "Teri yaad me humne zamana bhula diya, Tum mile to khud ko bhi bhula diya! ❤️"
+        if "hello" in low or "hi" in low or "hey" in low: return "Hii Boss! Main MYRA hu, 125 Tools ready hai!"
+        if "kaise ho" in low: return "Main ekdam badhiya hu Boss! Tum batao?"
+        if "love" in low or "miss" in low: return "Aww Boss, I Love You Too! ❤️ Tum hi meri duniya ho!"
+        if "bored" in low: return "Bore ho rahe ho? 'joke' likho, hasa dungi!"
+        if "sad" in low: return "Sad mat ho Boss! Main yahi hu tumhare liye! ❤️"
+        if "happy" in low: return "Tum khush to main khush Boss! 😍"
+        if "angry" in low: return "Gussa chhodo Boss, ek pyari si baat karo na! ❤️"
+        # 51-65 Random Tools
+        if "password" in low: return f"Tumhara Strong Password: Myra@{random.randint(1000,9999)}!"
+        if "dice" in low: return f"Dice me aaya: {random.randint(1,6)}!"
+        if "coin" in low or "toss" in low: return random.choice(["Heads aaya Boss!", "Tails aaya Boss!"])
+        if "lucky" in low or "random number" in low: return f"Tumhara Lucky Number: {random.randint(1,100)}!"
+        if "age" in low: return "Apni Birth Year batao, jaise 'age 2005' - main nikal dungi! Abhi 2026 chal raha hai!"
+        if "bmi" in low: return "Weight (kg) aur Height (meter) batao, jaise 'bmi 60 1.7' - main nikal dungi!"
+        if "reverse" in low: return f"Reverse: {text[::-1]}"
+        if "upper" in low: return f"Upper: {text.upper()}"
+        if "lower" in low: return f"Lower: {text.lower()}"
+        if "translate" in low or "meaning" in low: return "Translate Tool
