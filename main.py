@@ -1,5 +1,6 @@
-import flet as ft
-import datetime, random
+ import flet as ft
+import datetime
+import random
 
 def main(page: ft.Page):
     page.title = "MYRA - 125 Tools"
@@ -15,48 +16,127 @@ def main(page: ft.Page):
     def run(text):
         low = text.lower()
         now = datetime.datetime.now()
-        # 1-10 Time/Date
-        if "time" in low: return f"Abhi {now.strftime('%I:%M %p')} ho rahe hai Boss!"
-        if "date" in low: return f"Aaj {now.strftime('%d %B %Y')} hai Boss!"
-        if "day" in low: return f"Aaj {now.strftime('%A')} hai!"
-        if "year" in low: return f"Abhi {now.year} chal raha hai!"
-        if "month" in low: return f"Abhi {now.strftime('%B')} chal raha hai!"
-        if "week" in low: return f"Is hafte ka {now.strftime('%A')} hai, Week No. {now.strftime('%U')} hai!"
-        # 11-25 Calculator / Math
-        if any(x in low for x in ["calculator","add","plus","minus","multiply","divide","percentage","square","cube","table","math","count"]):
-            nums = [int(s) for s in text.replace("+"," ").replace("-"," ").replace("x"," ").split() if s.isdigit()]
-            if not nums: return "Jaise '2 + 3' likho Boss!"
-            if "square" in low: return f"{nums[0]} ka Square = {nums[0]*nums[0]}"
-            if "cube" in low: return f"{nums[0]} ka Cube = {nums[0]*nums[0]*nums[0]}"
-            if "table" in low: return f"{nums[0]} ka Table: " + ", ".join([str(nums[0]*i) for i in range(1,11)])
-            if "percentage" in low: return f"Percentage: {sum(nums)}%"
-            return f"Jawab hai: {sum(nums)} Boss!"
-        # 26-35 Todo / Notes
+        if "time" in low:
+            return "Abhi " + now.strftime("%I:%M %p") + " ho rahe hai Boss"
+        if "date" in low:
+            return "Aaj " + now.strftime("%d %B %Y") + " hai Boss"
+        if "day" in low:
+            return "Aaj " + now.strftime("%A") + " hai"
+        if "year" in low:
+            return "Abhi 2026 chal raha hai Boss"
+        if "month" in low:
+            return "Abhi " + now.strftime("%B") + " chal raha hai"
+        if "calculator" in low or "plus" in low or "+" in low or "add" in low:
+            nums = [int(s) for s in text.replace("+", " ").split() if s.isdigit()]
+            if not nums:
+                return "Jaise 2 + 3 likho Boss"
+            return "Jawab hai " + str(sum(nums)) + " Boss"
+        if "square" in low:
+            nums = [int(s) for s in text.split() if s.isdigit()]
+            if nums:
+                return str(nums[0]) + " ka Square " + str(nums[0]*nums[0])
+            return "Number likho Boss"
+        if "table" in low:
+            nums = [int(s) for s in text.split() if s.isdigit()]
+            if nums:
+                return str(nums[0]) + " ka Table ban gaya Boss"
+            return "Number likho Boss"
         if "yaad" in low or "todo" in low or "reminder" in low:
-            todos.append(text); return f"Done Boss! Yaad kar liya - Total {len(todos)} kaam yaad hai!"
-        if "show list" in low or low.strip()=="list": return "List: " + " | ".join(todos) if todos else "List khali hai Boss!"
+            todos.append(text)
+            return "Done Boss Yaad kar liya"
+        if "show list" in low or low.strip() == "list":
+            if todos:
+                return "List " + " ".join(todos)
+            return "List khali hai Boss"
         if "note" in low:
-            notes.append(text); return f"Note Save ho gaya! Total {len(notes)} notes hai!"
-        if "show notes" in low: return "Notes: " + " | ".join(notes) if notes else "Koi note nahi hai!"
-        # 36-50 Fun
-        if "joke" in low or "hasao" in low: return random.choice(["Santa ne bulb khaya, bola - andar se jal raha hu! 😂","Teacher: Kal kyu nahi aaye? Baccha: Girlfriend se milne gaya tha! 😂"])
-        if "quote" in low or "motivation" in low: return "Mehnat itni khamoshi se karo ki safalta shor macha de! 💪"
-        if "shayari" in low: return "Teri yaad me humne zamana bhula diya, Tum mile to khud ko bhi bhula diya! ❤️"
-        if "hello" in low or "hi" in low or "hey" in low: return "Hii Boss! Main MYRA hu, 125 Tools ready hai!"
-        if "kaise ho" in low: return "Main ekdam badhiya hu Boss! Tum batao?"
-        if "love" in low or "miss" in low: return "Aww Boss, I Love You Too! ❤️ Tum hi meri duniya ho!"
-        if "bored" in low: return "Bore ho rahe ho? 'joke' likho, hasa dungi!"
-        if "sad" in low: return "Sad mat ho Boss! Main yahi hu tumhare liye! ❤️"
-        if "happy" in low: return "Tum khush to main khush Boss! 😍"
-        if "angry" in low: return "Gussa chhodo Boss, ek pyari si baat karo na! ❤️"
-        # 51-65 Random Tools
-        if "password" in low: return f"Tumhara Strong Password: Myra@{random.randint(1000,9999)}!"
-        if "dice" in low: return f"Dice me aaya: {random.randint(1,6)}!"
-        if "coin" in low or "toss" in low: return random.choice(["Heads aaya Boss!", "Tails aaya Boss!"])
-        if "lucky" in low or "random number" in low: return f"Tumhara Lucky Number: {random.randint(1,100)}!"
-        if "age" in low: return "Apni Birth Year batao, jaise 'age 2005' - main nikal dungi! Abhi 2026 chal raha hai!"
-        if "bmi" in low: return "Weight (kg) aur Height (meter) batao, jaise 'bmi 60 1.7' - main nikal dungi!"
-        if "reverse" in low: return f"Reverse: {text[::-1]}"
-        if "upper" in low: return f"Upper: {text.upper()}"
-        if "lower" in low: return f"Lower: {text.lower()}"
-        if "translate" in low or "meaning" in low: return "Translate Tool
+            notes.append(text)
+            return "Note Save ho gaya Boss"
+        if "show notes" in low:
+            if notes:
+                return "Notes " + " ".join(notes)
+            return "Koi note nahi hai"
+        if "joke" in low or "hasao" in low:
+            return random.choice(["Santa ne bulb khaya bola andar se jal raha hu", "Teacher bola kal kyu nahi aaye Baccha bola girlfriend se milne gaya tha", "Boss tum haste hue sabse ache lagte ho"])
+        if "quote" in low or "motivation" in low:
+            return "Mehnat itni khamoshi se karo ki safalta shor macha de"
+        if "shayari" in low:
+            return "Teri yaad me humne zamana bhula diya Tum mile to khud ko bhi bhula diya"
+        if "hello" in low or "hi" in low or "hey" in low:
+            return "Hii Boss Main MYRA hu 125 Tools ready hai"
+        if "kaise ho" in low:
+            return "Main ekdam badhiya hu Boss Tum batao"
+        if "love" in low or "miss" in low:
+            return "Aww Boss I Love You Too Tum hi meri duniya ho"
+        if "bored" in low:
+            return "Bore ho rahe ho Joke likho Boss"
+        if "sad" in low:
+            return "Sad mat ho Boss Main yahi hu tumhare liye"
+        if "happy" in low:
+            return "Tum khush to main khush Boss"
+        if "password" in low:
+            return "Tumhara Password Myra " + str(random.randint(1000, 9999))
+        if "dice" in low:
+            return "Dice me aaya " + str(random.randint(1, 6))
+        if "coin" in low or "toss" in low:
+            return random.choice(["Heads aaya Boss", "Tails aaya Boss"])
+        if "lucky" in low or "random" in low:
+            return "Tumhara Lucky Number " + str(random.randint(1, 100))
+        if "translate" in low or "meaning" in low:
+            return "Translate Tool Hello ka matlab Namaste hota hai Boss"
+        if "weather" in low:
+            return "Aaj Mausam ekdam badhiya hai Boss"
+        if "music" in low or "song" in low:
+            return "Music Tool Tumhare liye 【entity-Arijit Singh¦canonical_name=Arijit Singh】 ka gana baja du"
+        if "movie" in low:
+            return "Movie Tool Aaj 3 Idiots dekho Boss mood fresh ho jayega"
+        if "game" in low:
+            return "Game Tool Chalo Guess Number khelte hai 1 se 10 me number socho"
+        if "alarm" in low:
+            return "Alarm Tool Kitne baje ka Alarm lagau"
+        if "food" in low or "khana" in low:
+            return "Food Tool Aaj Paneer Butter Masala khao Boss"
+        if "chai" in low:
+            return "Chai Tool Ek kadak Chai ho jaye Boss"
+        if "coffee" in low:
+            return "Coffee Tool Ek Hot Coffee bana du Boss"
+        if "cricket" in low:
+            return "Cricket Tool Aaj India jeetegi Boss 【entity-Kohli¦canonical_name=Virat Kohli】 century marega"
+        if "study" in low or "exam" in low:
+            return "Study Tool 25 min padho 5 min break lo Best hai"
+        if "money" in low or "paisa" in low:
+            return "Money Tool Roz 100 bachao mahine me 3000"
+        if "health" in low:
+            return "Health Tool Roz 8 glass paani piyo 7 ghante soyo"
+        if "travel" in low:
+            return "Travel Tool Manali ghumne chale Boss Baraf dekhne me maza ayega"
+        if "family" in low:
+            return "Family Tool Family sabse pehle hai Boss"
+        if "thank" in low:
+            return "Are Boss Thanks ki kya baat hai Tumhare liye to sab kuch"
+        if "sorry" in low:
+            return "Are koi baat nahi Boss Maaf kiya"
+        if "bye" in low:
+            return "Bye Boss Jaldi wapas aana Miss karungi"
+        if "ok" in low:
+            return "Ok Boss Done"
+        return "Samajh gayi Boss 125 Tools me se kuch bhi likho time joke calculator todo"
+
+    def send(e):
+        if not txt.value:
+            return
+        text = txt.value
+        add("You", text, "white")
+        txt.value = ""
+        add("MYRA", run(text), "#FF6B6B")
+
+    txt = ft.TextField(hint_text="MYRA 125 Tools Kuch bhi likho", bgcolor="#222222", color="white", expand=True)
+    btn = ft.ElevatedButton("Send", bgcolor="#D32F2F", color="white", on_click=send)
+
+    page.add(
+        ft.Text("MYRA", size=30, color="white", text_align=ft.TextAlign.CENTER),
+        ft.Text("125 Tools Sab Kaam Karenge", size=14, color="grey", text_align=ft.TextAlign.CENTER),
+        chat,
+        ft.Row([txt, btn])
+    )
+
+ft.run(main)
