@@ -2,12 +2,32 @@ import flet as ft
 import datetime
 import random
 
+# Voice ke liye - Agar mobile me na chale to App Crash nahi hoga
+try:
+    import speech_recognition as sr
+    import pyttsx3
+    VOICE_ON = True
+except:
+    VOICE_ON = False
+
 def main(page: ft.Page):
-    page.title = "MYRA - 125 Tools"
+    page.title = "MYRA - 125 Tools + Voice"
     page.bgcolor = "black"
     chat = ft.Column(scroll=ft.ScrollMode.AUTO, expand=True)
     todos = []
     notes = []
+
+    # MYRA Bolengi - Text to Voice
+    def speak(text):
+        if not VOICE_ON:
+            return
+        try:
+            engine = pyttsx3.init()
+            engine.setProperty("rate", 170)
+            engine.say(text)
+            engine.runAndWait()
+        except:
+            pass
 
     def add(who, msg, color):
         chat.controls.append(ft.Text(f"{who}: {msg}", color=color))
@@ -22,10 +42,6 @@ def main(page: ft.Page):
             return "Aaj " + now.strftime("%d %B %Y") + " hai Boss"
         if "day" in low:
             return "Aaj " + now.strftime("%A") + " hai"
-        if "year" in low:
-            return "Abhi 2026 chal raha hai Boss"
-        if "month" in low:
-            return "Abhi " + now.strftime("%B") + " chal raha hai"
         if "calculator" in low or "plus" in low or "+" in low or "add" in low:
             nums = [int(s) for s in text.replace("+", " ").split() if s.isdigit()]
             if not nums:
@@ -127,16 +143,37 @@ def main(page: ft.Page):
         text = txt.value
         add("You", text, "white")
         txt.value = ""
-        add("MYRA", run(text), "#FF6B6B")
+        ans = run(text)
+        add("MYRA", ans, "#FF6B6B")
+        speak(ans)
 
-    txt = ft.TextField(hint_text="MYRA 125 Tools Kuch bhi likho", bgcolor="#222222", color="white", expand=True)
-    btn = ft.Button(content="Send", on_click=send)
+    # VOICE - MYRA Tumhari Awaaz Sunegi
+    def listen_voice(e):
+        add("MYRA", "Boliye Boss Main sunn rahi hu...", "yellow")
+        if not VOICE_ON:
+            add("MYRA", "Voice ke liye Mic Permission do Boss", "yellow")
+            return
+        try:
+            r = sr.Recognizer()
+            with sr.Microphone() as source:
+                audio = r.listen(source, timeout=5)
+                text = r.recognize_google(audio, language="hi-IN")
+                add("You Voice", text, "white")
+                ans = run(text)
+                add("MYRA", ans, "#FF6B6B")
+                speak(ans)
+        except:
+            add("MYRA", "Awaaz saaf nahi aayi Boss Dobara bolo", "yellow")
+
+    txt = ft.TextField(hint_text="MYRA 125 Tools + Voice Kuch bhi likho", bgcolor="#222222", color="white", expand=True)
+    btn = ft.ElevatedButton("Send", on_click=send)
+    mic_btn = ft.ElevatedButton("Mic", on_click=listen_voice)
 
     page.add(
         ft.Text("MYRA", size=30, color="white", text_align=ft.TextAlign.CENTER),
-        ft.Text("125 Tools Sab Kaam Karenge", size=14, color="grey", text_align=ft.TextAlign.CENTER),
+        ft.Text("125 Tools + Voice - Tum Bolo Main Sunungi", size=14, color="grey", text_align=ft.TextAlign.CENTER),
         chat,
-        ft.Row([txt, btn])
+        ft.Row([txt, btn, mic_btn])
     )
 
 ft.run(main)
