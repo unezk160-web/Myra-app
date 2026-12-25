@@ -130,7 +130,7 @@ def main(page: ft.Page):
         add("MYRA", run(text), "#FF6B6B")
 
     txt = ft.TextField(hint_text="MYRA 125 Tools Kuch bhi likho", bgcolor="#222222", color="white", expand=True)
-    btn = ft.ElevatedButton("Send", bgcolor="#D32F2F", color="white", on_click=send)
+    btn = ft.Button(content="Send", on_click=send)
 
     page.add(
         ft.Text("MYRA", size=30, color="white", text_align=ft.TextAlign.CENTER),
